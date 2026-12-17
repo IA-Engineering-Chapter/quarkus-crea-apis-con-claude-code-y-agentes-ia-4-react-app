@@ -24,3 +24,6 @@ coverage/
 .claude/skills/*-workspace/
 .claude/worktrees/
 .claude/settings.local.json
+
+# Copia de los skills para JetBrains Junie
+.junie/
