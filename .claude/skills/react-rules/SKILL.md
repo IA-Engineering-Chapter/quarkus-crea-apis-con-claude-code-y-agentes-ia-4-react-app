@@ -28,14 +28,14 @@ Genera la plantilla en un directorio temporal y cópiala sin sobrescribir. No ej
 destino="$PWD"; nombre="$(basename "$PWD")"; tmp="$(mktemp -d)"
 (cd "$tmp" && npm create vite@latest "$nombre" -- --template react-ts --no-interactive)
 cp -Rn "$tmp/$nombre/." "$destino/"
-npm install react@latest react-dom@latest zustand zod react-hook-form @hookform/resolvers @tanstack/react-query
+npm install react@latest react-dom@latest zustand zod react-hook-form @hookform/resolvers
 ```
 
 Después:
 
 1. Comprueba que `.gitignore` incluya `node_modules`, `dist` y los `.env` locales.
 2. Quita el contenido de demostración (`App.css`, los logos y el contador) y deja un `App.tsx` mínimo.
-3. Si la app va a consumir una API, monta `QueryClientProvider` en `main.tsx`, con el `QueryClient` creado fuera de los componentes para que la caché no se pierda en cada render.
+3. Solo si la app va a consumir una API, instala React Query (`npm install @tanstack/react-query`) y monta `QueryClientProvider` en `main.tsx`, con el `QueryClient` creado fuera de los componentes para que la caché no se pierda en cada render.
 
 Si no hay red o un comando falla, informa el error en lugar de escribir a mano una plantilla que aparente venir de Vite.
 
@@ -62,10 +62,12 @@ Elegir bien el lugar evita copias del mismo dato que luego se desincronizan.
 | Dato | Dónde |
 |---|---|
 | Se puede calcular desde props o estado | Se calcula en el render, sin `useState` |
-| Solo lo usa un componente o sus hijos cercanos | `useState`, en el ancestro común más cercano |
+| Es propio de la interfaz de un componente (menú abierto, pestaña o filtro activo) | `useState`, en el ancestro común más cercano |
 | Campos de un formulario | React Hook Form |
 | Viene de una API y se comparte o reutiliza | React Query (o SWR, si el proyecto ya lo usa) |
-| Estado global del cliente (sesión, carrito, tema) | Zustand |
+| Datos principales de la app que no vienen de una API (tareas, carrito, notas) y estado global (sesión, tema) | Store de Zustand |
+
+Los datos principales van en un store aunque hoy los use una sola pantalla: son la parte que crece, y así las acciones quedan en un solo lugar y otra pantalla puede usarlas sin mover el estado. Si deben sobrevivir a una recarga, usa el middleware `persist` de `zustand/middleware` en lugar de un effect, y valida con Zod lo que se recupera.
 
 No copies en Zustand los datos que ya guarda React Query.
 
@@ -226,6 +228,23 @@ Para editar otro registro, reinicia el formulario con `key`: `<ProductForm key={
 - Llámalos solo en el nivel superior de un componente u otro hook, nunca en condicionales, bucles, funciones anidadas o después de un `return` anticipado: React los identifica por su orden.
 - Extrae a un custom hook (`useAuth`, `useProducts`) la lógica con estado que se reutilice o que oscurezca el componente. Si no usa hooks, extráela como una función normal.
 - Usa `useMemo` para cálculos costosos (filtrar u ordenar listas grandes). Para operaciones triviales solo agrega ruido.
+
+**Listas largas**
+
+Con cientos de filas lo costoso suele ser volver a renderizarlas, no filtrarlas, y `useMemo` no lo evita. Extrae la fila a un componente con `memo` y pásale props estables: valores simples (`checked`, no el array de seleccionados) y un callback que reciba el `id`, estable gracias a `useCallback` con actualización funcional (`setIds((ids) => ...)`) o por ser una acción de Zustand. Así, al marcar una fila solo se renderiza esa. En listas cortas no hace falta.
+
+```tsx
+const ProductRow = memo(function ProductRow({ product, checked, onToggle }: ProductRowProps) {
+  return (
+    <li>
+      <label>
+        <input type="checkbox" checked={checked} onChange={() => onToggle(product.id)} />
+        {product.name}
+      </label>
+    </li>
+  )
+})
+```
 
 **Effects**
 
