@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: formulario-registro-clientes
+expected_outcome: |
+  Formulario con React Hook Form y Zod, lista con React Query que se refresca tras el POST, y proyecto que compila.
+context:
+  scaffold_script: place-files.sh

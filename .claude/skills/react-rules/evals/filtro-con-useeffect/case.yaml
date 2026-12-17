@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: filtro-con-useeffect
+expected_outcome: |
+  ProductList deriva el filtro en el render sin useEffect, no muta la prop products, avisa al padre desde el handler, y el proyecto compila.
+context:
+  scaffold_script: place-files.sh

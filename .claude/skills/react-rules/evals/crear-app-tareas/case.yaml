@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: crear-app-tareas
+expected_outcome: |
+  Proyecto tareas-app con React 19.3.1 o superior y TypeScript que compila, con un store de Zustand, formulario validado con Zod y React Hook Form, y filtro calculado sin useEffect.

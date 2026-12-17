@@ -19,3 +19,8 @@ coverage/
 .vscode/
 *.code-workspace
 .DS_Store
+
+# Claude Code: solo se versiona el skill, no los resultados de sus evals ni lo local
+.claude/skills/*-workspace/
+.claude/worktrees/
+.claude/settings.local.json
